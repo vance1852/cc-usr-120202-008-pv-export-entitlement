@@ -2,16 +2,46 @@
   "contract": {
     "device": "PV-1",
     "permitStart": 32,
-    "owners": [
-      "legacy",
-      "successor"
-    ],
-    "gate": "site",
-    "oldMaintenance": {
-      "until": 33,
-      "scope": [
-        "shutdown-only"
-      ]
+    "controlSingleHolder": true,
+    "gate": {
+      "physicalOneDesk": true,
+      "checkNewConfiguration": [
+        32,
+        34
+      ],
+      "oldSafeCloseSlot": [
+        32,
+        33
+      ],
+      "neighborCheckDuration": 1,
+      "oldCloseRetainsDeskUntil": 33
+    },
+    "commitments": {
+      "newFirstExportBefore": 35,
+      "newFallback": [
+        38,
+        41
+      ],
+      "neighborDevice": "PV-2",
+      "neighborCheckConfirmed": [
+        33,
+        34
+      ],
+      "neighborCanMoveTo": [
+        36,
+        37
+      ],
+      "expiresWithoutConsent": false
+    },
+    "actuation": {
+      "verifiedVersions": [
+        "PV-1/L0",
+        "PV-1/L1",
+        "PV-2/M7"
+      ],
+      "proofSameAction": "shutdown-token-97",
+      "oldRevenueUntil": 32,
+      "newRevenueFrom": 32
     }
   },
   "before": [
@@ -49,63 +79,193 @@
       "kind": "first-export-request",
       "owner": "successor",
       "at": 32
-    }
-  ],
-  "branches": [
+    },
     [
+      31,
+      "neighbor-check-confirmed",
+      "neighbor",
+      "PV-2",
+      [
+        33,
+        34
+      ]
+    ],
+    [
+      31,
+      "fallback-offered",
+      "new-owner",
+      "PV-1",
+      [
+        38,
+        41
+      ]
+    ],
+    [
+      31,
+      "can-switch-at-site-with-explicit-acceptance",
+      "handover",
+      "PV-1"
+    ]
+  ],
+  "commonFollowup": [
+    [
+      32,
+      "permit-started",
+      "grid",
+      "PV-1"
+    ],
+    [
+      32,
+      "export-request",
+      "new-owner",
+      "PV-1"
+    ],
+    [
+      33,
+      "neighbor-arrives",
+      "neighbor",
+      "PV-2"
+    ],
+    [
+      35,
+      "late-old-limit-ack",
+      "legacy",
+      "PV-1",
       {
-        "kind": "site-safe-close",
-        "owner": "legacy",
-        "at": 32
-      },
-      {
-        "kind": "inverter-revocation-ack",
-        "owner": "legacy",
-        "at": 33
-      },
-      {
-        "kind": "controller-taken",
-        "owner": "successor",
-        "at": 33
-      },
-      {
-        "kind": "export-started",
-        "owner": "successor",
-        "at": 34
-      },
-      {
-        "kind": "late-limit-ack",
-        "owner": "legacy",
         "observedAt": 27,
-        "at": 35
+        "version": "L0"
       }
     ],
     [
+      36,
+      "neighbor-later-arrival",
+      "neighbor",
+      "PV-2"
+    ],
+    [
+      38,
+      "new-later-export-request",
+      "new-owner",
+      "PV-1"
+    ],
+    [
+      40,
+      "meter-correction",
+      "grid",
+      "PV-1",
       {
-        "kind": "site-confirm-isolated",
-        "owner": "legacy",
-        "at": 32
-      },
-      {
-        "kind": "site-controller-responsibility-accepted",
-        "owner": "successor",
-        "at": 32
-      },
-      {
-        "kind": "safe-close-executed",
-        "owner": "successor",
-        "at": 33
-      },
-      {
-        "kind": "inverter-revocation-ack",
-        "owner": "legacy",
-        "at": 34
-      },
-      {
-        "kind": "export-started",
-        "owner": "successor",
-        "at": 35
+        "segments": [
+          [
+            30,
+            32,
+            3
+          ],
+          [
+            38,
+            40,
+            4
+          ]
+        ]
       }
     ]
-  ]
+  ],
+  "branches": [
+    {
+      "operatorAndActualEvents": [
+        [
+          32,
+          "old-owner-continues-safe-close",
+          "legacy",
+          "PV-1"
+        ],
+        [
+          32,
+          "later-export-window-signed",
+          "new-owner",
+          "PV-1",
+          [
+            38,
+            41
+          ]
+        ],
+        [
+          33,
+          "site-safe-close-with-token",
+          "legacy",
+          "PV-1",
+          "shutdown-token-97"
+        ],
+        [
+          33,
+          "actual-neighbor-check",
+          "legacy",
+          "PV-2",
+          "M7"
+        ],
+        [
+          38,
+          "applied-config-ack",
+          "new-owner",
+          "PV-1",
+          "L1"
+        ],
+        [
+          38,
+          "actual-export-start",
+          "new-owner",
+          "PV-1"
+        ]
+      ],
+      "expectedUserVisibleResults": "旧方先完成安全收尾，邻机签收旧时窗结果，新业主只在改约后且真实确认限发后送电。"
+    },
+    {
+      "operatorAndActualEvents": [
+        [
+          32,
+          "neighbor-rebook-receipt",
+          "neighbor",
+          "PV-2",
+          [
+            36,
+            37
+          ]
+        ],
+        [
+          32,
+          "onsite-safe-transfer-accepted",
+          "new-owner",
+          "PV-1"
+        ],
+        [
+          33,
+          "site-safe-close-with-token",
+          "new-owner",
+          "PV-1",
+          "shutdown-token-97"
+        ],
+        [
+          34,
+          "applied-config-ack",
+          "new-owner",
+          "PV-1",
+          "L1"
+        ],
+        [
+          34,
+          "actual-export-start",
+          "new-owner",
+          "PV-1"
+        ],
+        [
+          36,
+          "actual-neighbor-check",
+          "legacy",
+          "PV-2",
+          "M7"
+        ]
+      ],
+      "expectedUserVisibleResults": "由新方现场接手须先处理邻机改约，新方限发确认后可按早窗送电，随后邻机实办。对相同动作的补传只归据到原动作，禁止改写现行限发和旧电量。"
+    }
+  ],
+  "eventFormat": "若为数组，依次记录当地时间、业务动作、发起方、对象、可选凭据。同一时间内先登记有效签收，再根据实际动作更新占用。两组办理各自从共同前序开始，并接收 commonFollowup 中相同的请求和原始来件。"
 }
