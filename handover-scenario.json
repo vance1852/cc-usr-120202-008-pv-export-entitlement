@@ -1,0 +1,111 @@
+{
+  "contract": {
+    "device": "PV-1",
+    "permitStart": 32,
+    "owners": [
+      "legacy",
+      "successor"
+    ],
+    "gate": "site",
+    "oldMaintenance": {
+      "until": 33,
+      "scope": [
+        "shutdown-only"
+      ]
+    }
+  },
+  "before": [
+    {
+      "kind": "control-revocation-sent",
+      "owner": "legacy",
+      "at": 27
+    },
+    {
+      "kind": "inverter-offline",
+      "device": "PV-1",
+      "at": 28
+    },
+    {
+      "kind": "handoff-received",
+      "owner": "successor",
+      "at": 31,
+      "scope": "maintenance"
+    },
+    {
+      "kind": "meter-window",
+      "owner": "legacy",
+      "span": [
+        20,
+        32
+      ],
+      "at": 31
+    },
+    {
+      "kind": "permit-effective",
+      "owner": "successor",
+      "at": 32
+    },
+    {
+      "kind": "first-export-request",
+      "owner": "successor",
+      "at": 32
+    }
+  ],
+  "branches": [
+    [
+      {
+        "kind": "site-safe-close",
+        "owner": "legacy",
+        "at": 32
+      },
+      {
+        "kind": "inverter-revocation-ack",
+        "owner": "legacy",
+        "at": 33
+      },
+      {
+        "kind": "controller-taken",
+        "owner": "successor",
+        "at": 33
+      },
+      {
+        "kind": "export-started",
+        "owner": "successor",
+        "at": 34
+      },
+      {
+        "kind": "late-limit-ack",
+        "owner": "legacy",
+        "observedAt": 27,
+        "at": 35
+      }
+    ],
+    [
+      {
+        "kind": "site-confirm-isolated",
+        "owner": "legacy",
+        "at": 32
+      },
+      {
+        "kind": "site-controller-responsibility-accepted",
+        "owner": "successor",
+        "at": 32
+      },
+      {
+        "kind": "safe-close-executed",
+        "owner": "successor",
+        "at": 33
+      },
+      {
+        "kind": "inverter-revocation-ack",
+        "owner": "legacy",
+        "at": 34
+      },
+      {
+        "kind": "export-started",
+        "owner": "successor",
+        "at": 35
+      }
+    ]
+  ]
+}
